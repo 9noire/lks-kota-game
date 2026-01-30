@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Game Control</title>
+
+    <style>
+        #gameCanvas {
+            background-color: green;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="instructions">
+        Gunakan <b>WASD</b> atau <b>Tombol Panah</b> untuk bergerak
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set ukuran canvas
+        canvas.width = 600;
+        canvas.height = 600;
+
+        // Properti Karakter
+        const player = {
+            x: canvas.width / 2 - 15,
+            y: canvas.height / 2 - 15,
+            size: 30,
+            color: '#00ffcc',
+            speed: 2
+        };
+
+        // Status Tombol
+        const keys = {};
+
+        // Event Listeners
+        window.addEventListener('keydown', (e) => keys[e.key] = true);
+        window.addEventListener('keyup', (e) => keys[e.key] = false);
+
+        function update() {
+            // Logika Gerakan (Horizontal)
+            if (keys['ArrowLeft'] || keys['a']) player.x -= player.speed;
+            if (keys['ArrowRight'] || keys['d']) player.x += player.speed;
+            
+            // Logika Gerakan (Vertical)
+            if (keys['ArrowUp'] || keys['w']) player.y -= player.speed;
+            if (keys['ArrowDown'] || keys['s']) player.y += player.speed;
+
+            // Batasan Canvas (Wall Collision)
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.size > canvas.width) player.x = canvas.width - player.size;
+            if (player.y < 0) player.y = 0; // batas atas
+            if (player.y + player.size > canvas.height) player.y = canvas.height - player.size;
+        }
+
+        function draw() {
+            // Bersihkan canvas setiap frame
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Gambar Karakter
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+            
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Mulai Game
+        gameLoop();
+    </script>
+</body>
+</html>
